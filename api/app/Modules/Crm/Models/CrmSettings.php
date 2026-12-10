@@ -20,9 +20,10 @@ class CrmSettings extends Model
         'tenant_id', 'site_url', 'post_url_pattern', 'lost_reasons', 'stale_lead_days', 'stale_post_months',
         'notify_emails', 'notify_new_lead', 'notify_daily_digest', 'telegram_bot_token', 'telegram_chat_id',
         'auto_reply_enabled', 'auto_reply_subject', 'auto_reply_body', 'email_signature',
+        'nox_tasks_webhook_enabled', 'nox_tasks_webhook_url', 'nox_tasks_webhook_secret', 'nox_tasks_tenant_uuid',
     ];
 
-    protected $hidden = ['telegram_bot_token'];
+    protected $hidden = ['telegram_bot_token', 'nox_tasks_webhook_secret'];
 
     protected $attributes = [
         'stale_lead_days' => 3,
@@ -30,6 +31,7 @@ class CrmSettings extends Model
         'notify_new_lead' => true,
         'notify_daily_digest' => true,
         'auto_reply_enabled' => false,
+        'nox_tasks_webhook_enabled' => false,
     ];
 
     protected function casts(): array
@@ -41,6 +43,8 @@ class CrmSettings extends Model
             'notify_daily_digest' => 'boolean',
             'auto_reply_enabled' => 'boolean',
             'telegram_bot_token' => 'encrypted',
+            'nox_tasks_webhook_enabled' => 'boolean',
+            'nox_tasks_webhook_secret' => 'encrypted',
             'stale_lead_days' => 'integer',
             'stale_post_months' => 'integer',
         ];

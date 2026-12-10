@@ -45,6 +45,11 @@ class CrmSettingsController extends ApiController
             'auto_reply_subject' => ['nullable', 'string', 'max:160'],
             'auto_reply_body' => ['nullable', 'string', 'max:5000', 'required_if_accepted:auto_reply_enabled'],
             'email_signature' => ['nullable', 'string', 'max:500'],
+            'nox_tasks_webhook_enabled' => ['sometimes', 'boolean'],
+            'nox_tasks_webhook_url' => ['nullable', 'url:http,https', 'max:255', 'required_if_accepted:nox_tasks_webhook_enabled'],
+            'nox_tasks_webhook_secret' => ['nullable', 'string', 'max:255'],
+            'remove_nox_tasks_webhook_secret' => ['sometimes', 'boolean'],
+            'nox_tasks_tenant_uuid' => ['nullable', 'uuid', 'required_if_accepted:nox_tasks_webhook_enabled'],
         ], ['post_url_pattern.regex' => 'Use um caminho com {slug}, por exemplo /blog/{slug}.']);
 
         $settings = CrmSettings::current();
@@ -61,6 +66,13 @@ class CrmSettingsController extends ApiController
             unset($data['telegram_bot_token']); // em branco = manter o salvo
         }
         unset($data['remove_telegram_bot_token']);
+
+        if ($request->boolean('remove_nox_tasks_webhook_secret')) {
+            $data['nox_tasks_webhook_secret'] = null;
+        } elseif (blank($data['nox_tasks_webhook_secret'] ?? null)) {
+            unset($data['nox_tasks_webhook_secret']); // em branco = manter o salvo
+        }
+        unset($data['remove_nox_tasks_webhook_secret']);
 
         $settings->fill($data)->save();
 
@@ -103,6 +115,10 @@ class CrmSettingsController extends ApiController
             'auto_reply_subject' => $s->auto_reply_subject,
             'auto_reply_body' => $s->auto_reply_body,
             'email_signature' => $s->email_signature,
+            'nox_tasks_webhook_enabled' => (bool) $s->nox_tasks_webhook_enabled,
+            'nox_tasks_webhook_url' => $s->nox_tasks_webhook_url,
+            'has_nox_tasks_webhook_secret' => filled($s->nox_tasks_webhook_secret),
+            'nox_tasks_tenant_uuid' => $s->nox_tasks_tenant_uuid,
             'template_variables' => LeadTemplate::VARIABLES,
         ];
     }
