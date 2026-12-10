@@ -16,6 +16,7 @@ use App\Modules\Webhook\Models\Webhook;
 use App\Modules\Webhook\Policies\WebhookPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use App\Modules\Crm\Listeners\ForwardLeadToNoxTasks;
 use App\Modules\Crm\Listeners\NotifyNewLead;
 use App\Modules\Crm\Listeners\SendAutoReply;
 use App\Modules\GoogleAds\Listeners\QueueConversionUploads;
@@ -52,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Event::listen(LeadCreated::class, NotifyNewLead::class);
         Event::listen(LeadCreated::class, SendAutoReply::class);
+        Event::listen(LeadCreated::class, ForwardLeadToNoxTasks::class);
         Event::listen(LeadStatusChanged::class, QueueConversionUploads::class);
         Event::listen(LeadStatusChanged::class, [HandleNurtureTriggers::class, 'handleStatusChanged']);
         Event::listen(LeadTagged::class, [HandleNurtureTriggers::class, 'handleTagged']);
